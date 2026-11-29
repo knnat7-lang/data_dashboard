@@ -20,8 +20,17 @@ load_dotenv()
 
 def get_engine():
     """
-    Create and return a SQLAlchemy engine.
-    Read DATABASE_URL from .env.
+    Create and return a SQLAlchemy database engine.
+
+    Loads the DATABASE_URL from the .env file,
+    creates a database engine, and tests the connection.
+
+    Returns:
+        Engine: A SQLAlchemy engine connected to PostgreSQL.
+
+    Raises:
+        ValueError: If DATABASE_URL is missing.
+        SQLAlchemyError: If the database connection fails.
     """
 
     url = os.getenv("DATABASE_URL")
@@ -52,8 +61,20 @@ def get_engine():
 
 def store_report(engine):
     """
-    Display store statistics, catalog,
-    and top 3 customers.
+    Display a complete store report in the terminal.
+
+    Retrieves store statistics, product catalog,
+    top three customers, low-stock products,
+    revenue by product, and users without orders.
+
+    Args:
+        engine (Engine): SQLAlchemy database engine.
+
+    Returns:
+        None: Prints the report directly to the terminal.
+
+    Raises:
+        SQLAlchemyError: If a database query fails.
     """
 
     print("\n" + "=" * 45)
@@ -252,7 +273,22 @@ def store_report(engine):
 def add_product(engine, name, category, price, stock):
     """
     Insert a new product into the database.
-    Return its generated ID.
+
+    Uses a parameterized SQL INSERT statement
+    and returns the automatically generated product ID.
+
+    Args:
+        engine (Engine): SQLAlchemy database engine.
+        name (str): Name of the product.
+        category (str): Product category.
+        price (Decimal): Product price.
+        stock (int): Initial available stock.
+
+    Returns:
+        int: ID of the newly created product.
+
+    Raises:
+        SQLAlchemyError: If the database insertion fails.
     """
 
     with engine.begin() as conn:
@@ -289,8 +325,27 @@ def add_product(engine, name, category, price, stock):
 
 def place_order(engine, email, product_name, quantity):
     """
-    Create an order and decrease product stock.
-    Both operations happen in one transaction.
+    Create a customer order and decrease product stock.
+
+    Finds the customer and product, checks stock availability,
+    inserts a new order, and updates product inventory.
+
+    All database changes are performed within one transaction.
+    If an error occurs, the transaction is rolled back.
+
+    Args:
+        engine (Engine): SQLAlchemy database engine.
+        email (str): Email address of the customer.
+        product_name (str): Name of the ordered product.
+        quantity (int): Number of items to order.
+
+    Returns:
+        int: ID of the newly created order.
+
+    Raises:
+        ValueError: If quantity is invalid, the user or product
+                    does not exist, or stock is insufficient.
+        SQLAlchemyError: If a database operation fails.
     """
 
     if quantity <= 0:
@@ -411,7 +466,13 @@ def place_order(engine, email, product_name, quantity):
 
 def get_price():
     """
-    Ask the user for a valid positive price.
+    Prompt the user to enter a valid positive product price.
+
+    Repeats the prompt until the user enters
+    a valid positive decimal number.
+
+    Returns:
+        Decimal: Validated product price.
     """
 
     while True:
@@ -430,7 +491,16 @@ def get_price():
 
 def get_positive_integer(message):
     """
-    Ask the user for a positive integer.
+    Prompt the user to enter a positive integer.
+
+    Repeats the prompt until the user enters
+    a valid integer greater than zero.
+
+    Args:
+        message (str): Message displayed to the user.
+
+    Returns:
+        int: Validated positive integer.
     """
 
     while True:
@@ -452,6 +522,19 @@ def get_positive_integer(message):
 # ==================================================
 
 def add_product_menu(engine):
+    """
+    Collect product information from the user
+    and add a new product to the database.
+
+    Requests the product name, category, price,
+    and stock quantity through terminal input.
+
+    Args:
+        engine (Engine): SQLAlchemy database engine.
+
+    Returns:
+        None: Calls add_product() to save the product.
+    """
 
     print("\nADD NEW PRODUCT")
     print("-" * 30)
@@ -482,6 +565,19 @@ def add_product_menu(engine):
 # ==================================================
 
 def place_order_menu(engine):
+    """
+    Collect customer order information from the user.
+
+    Requests the customer's email, product name,
+    and order quantity, then calls place_order()
+    to create the order.
+
+    Args:
+        engine (Engine): SQLAlchemy database engine.
+
+    Returns:
+        None: Calls place_order() to process the order.
+    """
 
     print("\nCREATE NEW ORDER")
     print("-" * 30)
@@ -509,6 +605,21 @@ def place_order_menu(engine):
 # ==================================================
 
 def main():
+    """
+    Run the main command-line application.
+
+    Creates the database connection, displays the initial
+    store report, and starts the interactive menu.
+
+    Allows users to view reports, add products,
+    place orders, or exit the application.
+
+    Handles database errors, invalid operations,
+    and keyboard interruptions.
+
+    Returns:
+        None.
+    """
 
     try:
 
