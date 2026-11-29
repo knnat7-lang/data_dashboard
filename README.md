@@ -182,7 +182,7 @@ You can use `.env.example` as a template.
 Add your database connection URL:
 
 ```env
-DATABASE_URL=postgresql+psycopg2://postgres:your_password@localhost:5432/postgres
+DATABASE_URL=?????????????????????????????
 ```
 
 Replace `your_password` with your actual PostgreSQL password.
